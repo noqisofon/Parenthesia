@@ -11,6 +11,40 @@
 - ゲームの中身（NPC、会話、日課、アイテム、イベント）は **Scheme で書く**
 - 最初はテキスト／スクリプト中心。GUIエディタは後から、**Scheme で拡張・書き換え可能**な形で作る（Emacs / Smalltalk 的な発想）
 
+## 動かし方
+
+Rust 1.97.1 以上が必要です（`rustup update stable` で更新できます）。
+
+```sh
+cargo run
+```
+
+Linux では Bevy のために `libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev` が要ります。
+
+- NPC をクリックすると話しかけます。話題を入力して Enter、Esc で会話を終えます。日本語入力（IME）も使えます
+- 会話中は時が止まります
+- F1/F2 で時の流れの速さを変えられます（×1, ×10, ×60, ×300, ×1200）
+- 別のスクリプトを読ませるときは `PARENTHESIA_SCRIPT=path/to/file.scm cargo run`
+
+## Scheme API
+
+どの関数もコマンドをキューに積むだけです。UI やキー操作も同じコマンドを使います。
+
+| 関数 | 説明 |
+| --- | --- |
+| `(spawn-npc 名前 x y)` | NPC を置く |
+| `(set-schedule 名前 '((時 x y) ...))` | 日課。その時刻になったら座標へ歩き出す |
+| `(set-dialogue 名前 '((キー "返答" ...) ...))` | 会話テーブル。キーは文字列かシンボル、リストにすると2つめ以降が別名。`greeting` は第一声、`default` は知らない話題への返答、`bye` は会話を終える。返答中の `[語]` は「覚えた言葉」に加わる |
+| `(set-keyword-aliases '((話題 "別名" ...) ...))` | 全 NPC 共通の別名（例: `(name "名前" "なまえ")`） |
+| `(talk-to 名前)` / `(say-keyword 文字列)` / `(end-conversation)` | 会話の開始・発言・終了 |
+| `(set-time 時 分)` / `(set-time-scale 速さ)` | 時刻と、現実1秒あたりのゲーム内分数 |
+
+例は `scripts/main.scm` を見てください。
+
+## 同梱フォント
+
+`assets/fonts/MPLUS1p-Regular.ttf` は M+ Project の M PLUS 1p です。SIL Open Font License 1.1 で配布されており、ライセンス全文は `assets/fonts/OFL-MPLUS1p.txt` にあります。
+
 ## ウルティマ風の核になる要素
 
 - キーワード会話（NPCに話題を振って情報を引き出す）
